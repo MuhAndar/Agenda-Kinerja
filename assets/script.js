@@ -494,26 +494,84 @@ async function fetchStatsData() {
                 let komposisi = { 'PNS': 0, 'PPPK': 0, 'JFT': 0, 'JFU': 0, 'Struktural': 0 };
                 let jabatanCount = {};
 
-                // Temukan indeks kolom secara dinamis dari header sheet data pegawai
-                let headerRow = rowsPegawai.find(r => r.some(c => c && c.toUpperCase().includes("SIMPATIK"))) || rowsPegawai[2] || [];
-                let colJabatan = 7; // Default: Jabatan (SIMPATIK)
-                let colStatus = 8;
-                let colKategori = 10;
-                let colNama = 2;
-                let colAktif = 29;
+                // Temukan indeks kolom secara dinamis dan aman dari header sheet data pegawai
+                // Cari baris header yang memuat setidaknya 2 kata kunci utama (mencegah salah deteksi baris judul sheet)
+                let headerRowIndex = -1;
+                for (let r = 0; r < Math.min(10, rowsPegawai.length); r++) {
+                    const row = rowsPegawai[r] || [];
+                    const rowStr = row.map(c => (c || "").toUpperCase()).join(" ");
+                    if ((rowStr.includes("NAMA LENGKAP") || rowStr.includes("NIP") || rowStr.includes("GELAR")) &&
+                        (rowStr.includes("JABATAN") || rowStr.includes("STATUS") || rowStr.includes("SIMPATIK"))) {
+                        headerRowIndex = r;
+                        break;
+                    }
+                }
 
-                headerRow.forEach((h, idx) => {
-                    let upper = (h || "").toUpperCase().trim();
-                    if (upper.includes("SIMPATIK")) colJabatan = idx;
-                    else if (upper.includes("STATUS KEPEGAWAIAN")) colStatus = idx;
-                    else if (upper.includes("KATEGORI JABATAN")) colKategori = idx;
-                    else if (upper.includes("NAMA LENGKAP")) colNama = idx;
-                    else if (upper === "AKTIF") colAktif = idx;
-                });
+                // Fallback pencarian baris jika belum ketemu
+                if (headerRowIndex === -1) {
+                    headerRowIndex = rowsPegawai.findIndex(r => r.some(c => c && c.toUpperCase().includes("SIMPATIK")));
+                }
+                if (headerRowIndex === -1 && rowsPegawai.length > 2) headerRowIndex = 2;
 
-                for (let i = 0; i < rowsPegawai.length; i++) {
+                // Indeks Default Teruji (Fallback aman jika deteksi kolom dinamis tidak menemukan kolom tertentu)
+                let colNama = 2;      // Nama Lengkap
+                let colJabatan = 7;   // Jabatan (SIMPATIK)
+                let colStatus = 8;    // Status Kepegawaian (PNS/PPPK)
+                let colKategori = 10; // Kategori Jabatan (JFT/JFU/Struktural)
+                let colAktif = 29;    // AKTIF
+
+                if (headerRowIndex !== -1 && rowsPegawai[headerRowIndex]) {
+                    const headerRow = rowsPegawai[headerRowIndex];
+                    let foundNama = -1, foundJabatan = -1, foundStatus = -1, foundKategori = -1, foundAktif = -1;
+
+                    headerRow.forEach((h, idx) => {
+                        let upper = (h || "").toUpperCase().trim();
+                        if (!upper) return;
+
+                        // 1. Nama Lengkap: Utamakan "NAMA LENGKAP", hindari "NAMA TANPA GELAR" atau "NAMA JABATAN"
+                        if (upper === "NAMA LENGKAP" || upper.includes("NAMA LENGKAP")) {
+                            foundNama = idx;
+                        } else if (foundNama === -1 && upper.includes("NAMA") && !upper.includes("GELAR") && !upper.includes("JABATAN") && !upper.includes("UNIT")) {
+                            foundNama = idx;
+                        }
+
+                        // 2. Jabatan: Utamakan "SIMPATIK" atau "JABATAN (SIMPATIK)", hindari "KATEGORI JABATAN"
+                        if (upper.includes("SIMPATIK")) {
+                            foundJabatan = idx;
+                        } else if (foundJabatan === -1 && upper.includes("JABATAN") && !upper.includes("KATEGORI") && !upper.includes("JENIS")) {
+                            foundJabatan = idx;
+                        }
+
+                        // 3. Status Kepegawaian (PNS/PPPK): Hindari status aktif atau pernikahan
+                        if (upper.includes("STATUS KEPEGAWAIAN") || upper === "STATUS PEGAWAI") {
+                            foundStatus = idx;
+                        } else if (foundStatus === -1 && upper.includes("STATUS") && !upper.includes("AKTIF") && !upper.includes("PERNIKAHAN")) {
+                            foundStatus = idx;
+                        }
+
+                        // 4. Kategori Jabatan (JFT/JFU/Struktural)
+                        if (upper.includes("KATEGORI JABATAN") || upper.includes("JENIS JABATAN") || upper === "KATEGORI") {
+                            foundKategori = idx;
+                        }
+
+                        // 5. Status Aktif
+                        if (upper === "AKTIF" || upper === "STATUS AKTIF" || upper.startsWith("AKTIF")) {
+                            foundAktif = idx;
+                        }
+                    });
+
+                    // Terapkan hasil pencarian hanya jika valid (>= 0), jika tidak gunakan fallback aman
+                    if (foundNama !== -1) colNama = foundNama;
+                    if (foundJabatan !== -1) colJabatan = foundJabatan;
+                    if (foundStatus !== -1) colStatus = foundStatus;
+                    if (foundKategori !== -1) colKategori = foundKategori;
+                    if (foundAktif !== -1) colAktif = foundAktif;
+                }
+
+                const startRow = headerRowIndex !== -1 ? headerRowIndex + 1 : 1;
+                for (let i = startRow; i < rowsPegawai.length; i++) {
                     let row = rowsPegawai[i];
-                    if (row && row.length > colJabatan) {
+                    if (row && row.length > Math.max(colNama, colJabatan)) {
                         let nama = (row[colNama] || "").trim();
                         let jabatan = (row[colJabatan] || "").trim();
                         let status = (row[colStatus] || "").trim().toUpperCase();
@@ -521,7 +579,7 @@ async function fetchStatsData() {
                         let aktif = (row[colAktif] || "").trim().toLowerCase();
 
                         // Lewati header atau baris kosong
-                        if (nama && !nama.toLowerCase().includes("nama lengkap") && !nama.toLowerCase().includes("bbpsdm") && !nama.toLowerCase().includes("komdigi")) {
+                        if (nama && !nama.toLowerCase().includes("nama lengkap") && !nama.toLowerCase().includes("bbpsdm") && !nama.toLowerCase().includes("bblsdm") && !nama.toLowerCase().includes("komdigi")) {
                             if (aktif && !aktif.includes("aktif")) continue;
 
                             if (status.includes("PNS")) komposisi['PNS']++;
@@ -720,8 +778,8 @@ async function loadPDFs() {
                     let thumbUrl = '';
                     let highResUrl = '';
                     if (file.hasThumbnail && file.thumbnailLink) {
-                        thumbUrl = file.thumbnailLink.replace('=s220', '=s800');
-                        highResUrl = file.thumbnailLink.replace('=s220', '=w1920');
+                        thumbUrl = file.thumbnailLink.replace(/=s\d+.*$/, '=s800');
+                        highResUrl = file.thumbnailLink.replace(/=s\d+.*$/, '=w2560');
                     }
                     uniqueFiles.push({
                         id: file.id,
@@ -866,6 +924,20 @@ function toggleDisplay() {
     updateUI();
 }
 
+function renderPDFIframe(wrapper, pdfData) {
+    wrapper.innerHTML = '';
+    const iframe = document.createElement('iframe');
+    iframe.className = 'pdf-frame';
+    iframe.src = pdfData.embedUrl + '?embedded=true&chrome=false';
+    iframe.style.width = '100%';
+    iframe.style.height = 'calc(100% + 60px)';
+    iframe.style.marginBottom = '-60px';
+    iframe.style.display = 'block';
+    iframe.style.transformOrigin = 'top center';
+    iframe.style.transform = `scale(${currentZoom})`;
+    wrapper.appendChild(iframe);
+}
+
 function renderPDF(index) {
     const wrapper = document.getElementById('pdfWrapper');
     if (!wrapper || pdfList.length === 0) return;
@@ -879,17 +951,28 @@ function renderPDF(index) {
     currentZoom = parseFloat(localStorage.getItem(storageKey)) || 1.0;
 
     wrapper.innerHTML = '';
-    const iframe = document.createElement('iframe');
-    iframe.className = 'pdf-frame';
-    iframe.src = pdfData.embedUrl + '?embedded=true&chrome=false';
-    iframe.style.width = '100%';
-    iframe.style.height = 'calc(100% + 60px)';
-    iframe.style.marginBottom = '-60px';
-    iframe.style.display = 'block';
-    iframe.style.transformOrigin = 'top center';
-    iframe.style.transform = `scale(${currentZoom})`;
 
-    wrapper.appendChild(iframe);
+    // Workaround for HD Quality on TV without hardware strain:
+    // When high-resolution rendered image (2560px 2K) is available from Drive,
+    // render it via native <img>. This completely eliminates iframe blurriness,
+    // avoids heavy iframe browser DOM overhead on low-spec TVs, and ensures
+    // zooming in scales real high-res pixels instead of low-DPI textures.
+    if (pdfData.highRes) {
+        const img = document.createElement('img');
+        img.className = 'pdf-frame pdf-hd-view';
+        img.src = pdfData.highRes;
+        img.alt = pdfData.name;
+        img.style.transformOrigin = 'top center';
+        img.style.transform = `scale(${currentZoom})`;
+        img.style.transition = 'transform 0.2s ease-out';
+        img.onerror = function () {
+            console.warn('High-res image load failed, falling back to iframe for:', pdfData.name);
+            renderPDFIframe(wrapper, pdfData);
+        };
+        wrapper.appendChild(img);
+    } else {
+        renderPDFIframe(wrapper, pdfData);
+    }
 }
 
 function renderPublication(index) {

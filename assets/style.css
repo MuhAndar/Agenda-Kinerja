@@ -631,6 +631,15 @@ body, html {
   display: block;
 }
 
+.pdf-hd-view {
+  width: 100% !important;
+  height: 100% !important;
+  margin-bottom: 0 !important;
+  object-fit: contain;
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: high-quality;
+}
+
 /* --- 9. MINI ZOOM PANEL (KHUSUS DASHBOARD - DI ATAS NAV PANEL, SPACE TETAP TERJAGA) --- */
 .sidebar-zoom-panel {
   display: flex;
