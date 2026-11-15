@@ -3,8 +3,59 @@
 // ==========================================
 var config = {
     city: "Makassar",
-    duration: 30 // Waktu tayang per slide (detik)
+    duration: 30, // Waktu tayang per slide (detik)
+    mode: "full"  // 'full' (Eksekutif: semua tampilan) atau 'lite' (Basement: tanpa kepegawaian & status pimpinan)
 };
+
+async function fetchAppConfig() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlMode = urlParams.get('mode');
+
+    try {
+        const res = await fetch("proxy.php?action=config&t=" + Date.now());
+        if (res.ok) {
+            const data = await res.json();
+            if (data.mode) config.mode = data.mode;
+            if (data.city) config.city = data.city;
+            if (data.duration) config.duration = data.duration;
+        }
+    } catch (e) {
+        console.warn("Using default config, proxy config fetch failed:", e);
+    }
+
+    // Parameter URL memiliki prioritas tertinggi (?mode=lite atau ?mode=full)
+    if (urlMode) {
+        config.mode = urlMode.toLowerCase();
+    }
+
+    applyMode();
+}
+
+function applyMode() {
+    if (config.mode === 'lite') {
+        console.log("[SYSTEM] Mode LITE aktif (Tampilan Basement: tanpa statistik kepegawaian & status pimpinan)");
+        // 1. Sembunyikan status pimpinan di sidebar
+        const statusWrapper = document.querySelector('.status-wrapper');
+        if (statusWrapper) statusWrapper.style.display = 'none';
+
+        // 2. Hapus view stats agar rotasi dan navigasi melewatinya secara mulus
+        const statsView = document.getElementById('view-stats');
+        if (statsView) statsView.remove();
+    } else {
+        console.log("[SYSTEM] Mode FULL aktif (Tampilan Eksekutif: semua view aktif)");
+    }
+}
+
+// Cek parameter URL secara langsung agar render instan tanpa flicker
+const initialUrlParams = new URLSearchParams(window.location.search);
+if (initialUrlParams.get('mode')) {
+    config.mode = initialUrlParams.get('mode').toLowerCase();
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyMode);
+    } else {
+        applyMode();
+    }
+}
 
 // ==========================================
 // STATE VARIABLES
@@ -359,7 +410,7 @@ function manualSync() {
     fetchSettings();
     fetchPublications();
     fetchMorningPerson();
-    fetchStatsData();
+    if (config.mode !== 'lite') fetchStatsData();
     loadPDFs();
 
     const syncBtn = document.querySelector(".sync-card button");
@@ -455,6 +506,7 @@ function renderMorningList() {
 // STATS / BANGKOM & KEPEGAWAIAN LOGIC
 // ==========================================
 async function fetchStatsData() {
+    if (config.mode === 'lite') return;
     try {
         // 1. Ambil Data Bangkom
         const resBangkom = await fetch("proxy.php?action=bangkom&t=" + Date.now());
@@ -1257,15 +1309,17 @@ setInterval(fetchSettings, 600000);
 
 // Inisialisasi awal
 updateClock();
-restoreLeaderStatus();
-fetchAgenda();
-fetchWeather();
-fetchSettings();
-fetchPublications();
-fetchMorningPerson();
-fetchStatsData();
-loadPDFs();
-initAutoScrollers();
+fetchAppConfig().then(() => {
+    restoreLeaderStatus();
+    fetchAgenda();
+    fetchWeather();
+    fetchSettings();
+    fetchPublications();
+    fetchMorningPerson();
+    if (config.mode !== 'lite') fetchStatsData();
+    loadPDFs();
+    initAutoScrollers();
+});
 
 // Auto-start jika parameter autoreload aktif
 const urlParams = new URLSearchParams(window.location.search);

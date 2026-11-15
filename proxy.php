@@ -16,8 +16,16 @@ $config = [
     'weatherKey'    => "409e661252f865db1288a244302f2f83",
     'city'          => "Makassar",
     'folderID'      => '1vDGd9QcjKDzlYFCMFs3lnWrwi78jOHXy',
-    'apiKey'        => 'AIzaSyC236Azve_pP0nNUo9FJfjJigUdWGUiOyk'
+    'apiKey'        => 'AIzaSyC236Azve_pP0nNUo9FJfjJigUdWGUiOyk',
+    'mode'          => 'full'
 ];
+
+if (file_exists(__DIR__ . '/config.php')) {
+    $local = include __DIR__ . '/config.php';
+    if (is_array($local)) {
+        $config = array_merge($config, $local);
+    }
+}
 
 function fetchUrl($url) {
     $ch = curl_init();
@@ -97,6 +105,15 @@ switch ($action) {
         $statusVal = isset($_GET['status']) ? $_GET['status'] : 'ADA';
         $sUrl = $config['appsScriptURL'] . "?status=" . urlencode($statusVal);
         echo fetchUrl($sUrl);
+        break;
+
+    case 'config':
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'city'     => $config['city'] ?? 'Makassar',
+            'duration' => $config['duration'] ?? 30,
+            'mode'     => $config['mode'] ?? 'full'
+        ]);
         break;
 
     default:
