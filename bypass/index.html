@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Executive Digital Signage</title>
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body onload="initBypass()">
+    <audio id="bg-music" loop muted>
+      <source src="assets/bg-music.mp3" type="audio/mpeg" />
+    </audio>
+
+    <div class="ds-container">
+      <header class="ds-header">
+        <div class="header-left"><h1 class="ds-title">AGENDA KEGIATAN</h1></div>
+        <div class="status-wrapper">
+          <div id="leader-status" class="status-indicator status-in" onclick="toggleStatus()">PIMPINAN ADA DI TEMPAT</div>
+        </div>
+        <div class="header-right">
+          <div id="current-date" class="ds-date">Memuat...</div>
+          <div id="current-time" class="ds-clock">00:00:00</div>
+        </div>
+      </header>
+
+      <main class="ds-main">
+        <section class="agenda-section">
+          <div class="cards-grid">
+            <div class="category-card">
+              <div class="card-header">KEGIATAN HARI INI</div>
+              <div id="container-hari-ini" class="card-body-rotator">
+                <div class="card-empty">Memuat agenda...</div>
+              </div>
+            </div>
+
+            <div class="category-card">
+              <div class="card-header">KEGIATAN BESOK</div>
+              <div id="container-besok" class="card-body-rotator">
+                <div class="card-empty">Memuat agenda...</div>
+              </div>
+            </div>
+
+            <div class="category-card">
+              <div class="card-header">KEGIATAN MENDATANG</div>
+              <div id="container-mendatang" class="card-body-rotator">
+                <div class="card-empty">Memuat agenda...</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="ds-sidebar">
+          <div class="sidebar-card weather-card">
+            <h3>INFO CUACA</h3>
+            <div id="weather-icon">--</div>
+            <div id="temp" class="weather-temp">--°C</div>
+            <div id="weather-desc" class="weather-desc">Mencari data...</div>
+            <hr class="divider" />
+            <div class="city-name">MAKASSAR, ID</div>
+          </div>
+          <!--<div class="sidebar-card debug-card">-->
+          <!--  <button id="btn-check" class="btn-debug" onclick="checkConnection()">CEK KONEKSI DATA</button>-->
+          <!--  <div id="connection-status" class="status-text">Status: Siap</div>-->
+          <!--</div>-->
+          <div class="sidebar-card logo-card">
+            <img src="assets/logo.png" alt="Logo Instansi" class="sidebar-logo" />
+          </div>
+        </aside>
+      </main>
+
+      <footer class="ds-footer">
+        <div class="marquee-container">
+          <div id="footer-text" class="marquee-content">Memuat pesan terbaru...</div>
+        </div>
+      </footer>
+    </div>
+
+    <div id="status-guide" style="position: fixed; bottom: 20px; right: 20px; font-size: 0.6rem; opacity: 0.3; color: white">
+      Tekan tombol apa saja pada remote untuk Audio & Fullscreen
+    </div>
+
+    <audio id="bg-music" loop><source src="assets/bg-music.mp3" type="audio/mpeg" /></audio>
+    <script src="assets/script_bp.js"></script>
+  </body>
+</html>

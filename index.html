@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Combined Dashboard BBLSDM Makassar</title>
+    <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+    <div id="overlay" class="overlay">
+        <div class="overlay-card">
+            <div class="icon-pulse">📢</div>
+            <h1>Dashboard & Agenda Terpadu</h1>
+            <p>Sistem siap. Klik untuk mengaktifkan Layar Penuh & Audio Instrumental.</p>
+            <button onclick="startDS()">AKTIFKAN SEKARANG</button>
+        </div>
+    </div>
+
+    <div class="ds-container">
+        
+        <header class="ds-header">
+            <div class="header-left"><h1 class="ds-title">AGENDA & KINERJA BBLSDM KOMDIGI MAKASSAR 2026</h1></div>
+            <div class="header-right">
+                <div id="current-date" class="ds-date">Memuat...</div>
+                <div id="current-time" class="ds-clock">00:00:00</div>
+            </div>
+        </header>
+
+<!-- DYNAMIC CONTENT & SIDEBAR LAYOUT -->
+        <main class="ds-main">
+            
+            <!-- AREA ROTASI (Kiri) -->
+            <div class="content-wrapper">
+                
+                <!-- VIEW 1: AGENDA -->
+                <div id="view-agenda" class="view-panel active">
+                    <section class="agenda-section">
+                        <div class="cards-grid">
+                            <div class="category-card">
+                                <div class="card-header">KEGIATAN HARI INI</div>
+                                <div id="container-hari-ini" class="card-body-rotator"><div class="card-empty">Memuat agenda...</div></div>
+                            </div>
+                            <div class="category-card">
+                                <div class="card-header">KEGIATAN BESOK</div>
+                                <div id="container-besok" class="card-body-rotator"><div class="card-empty">Memuat agenda...</div></div>
+                            </div>
+                            <div class="category-card">
+                                <div class="card-header">KEGIATAN MENDATANG</div>
+                                <div id="container-mendatang" class="card-body-rotator"><div class="card-empty">Memuat agenda...</div></div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- VIEW 2: PDF DASHBOARD -->
+                <div id="view-pdf" class="view-panel">
+                    <div id="pdfWrapper" class="pdf-wrapper"></div>
+                </div>
+
+                <!-- VIEW 3: PUBLIKASI INSTAGRAM (Tanpa Judul) -->
+                <div id="view-publication" class="view-panel">
+                    <div class="publication-wrapper">
+                        <div class="pub-main-content">
+                            <!-- Card Gambar Lokal di Kiri -->
+                            <div class="pub-image-container">
+                                <img id="pub-image" src="assets/logo.png" alt="Publikasi" class="pub-image" onerror="this.onerror=null;this.src='assets/logo.png';">
+                            </div>
+                            
+                            <!-- Caption Kuis di Kanan -->
+                            <div id="pub-caption" class="pub-caption">Memuat publikasi...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW 4: STATS/BANGKOM & INFORMASI KEPEGAWAIAN -->
+                <div id="view-stats" class="view-panel">
+                    <div class="stats-wrapper">
+                        <div class="category-card stats-card">
+                            <div class="card-header">📊 PENCAPAIAN BANGKOM (20 JP)</div>
+                            <div class="stats-body" id="bangkom-container">
+                                <div class="card-empty">Memuat data...</div>
+                            </div>
+                        </div>
+                        <div class="category-card stats-card">
+                            <div class="card-header">👥 KATEGORI JABATAN</div>
+                            <div class="stats-body" id="komposisi-container">
+                                <div class="card-empty">Memuat data...</div>
+                            </div>
+                        </div>
+                        <div class="category-card stats-card stats-full-width">
+                            <div class="card-header">🏢 DISTRIBUSI JABATAN (AKTIF)</div>
+                            <div class="stats-body" id="jabatan-container" style="align-items: flex-start; overflow-y: auto;">
+                                <div class="card-empty">Memuat data...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW 5: MORNING PERSON -->
+                <div id="view-morning" class="view-panel">
+                    <div class="morning-wrapper category-card">
+                        <div class="card-header" style="font-size:1.5rem; letter-spacing:5px;">🌟 TOP 5 MORNING PERSON HARI INI 🌟</div>
+                        
+                        <div class="morning-content">
+                            <div class="morning-table-header">
+                                <div></div>
+                                <div></div>
+                                <div class="col-nama">NAMA PEGAWAI</div>
+                                <div class="col-jam">WAKTU ABSEN</div>
+                            </div>
+                            <div id="morning-list" class="morning-list">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- PERSISTENT SIDEBAR (Kanan) -->
+            <aside class="ds-sidebar">
+                <div class="sidebar-card status-wrapper">
+                    <div id="leader-status" class="status-indicator status-in" onclick="toggleStatus()">PIMPINAN ADA DI TEMPAT</div>
+                </div>
+                <div class="sidebar-card weather-card">
+                    <h3>INFO CUACA</h3>
+                    <div id="weather-icon">--</div>
+                    <div id="temp" class="weather-temp">--°C</div>
+                    <div id="weather-desc" class="weather-desc">Mencari data...</div>
+                    <hr class="divider" />
+                    <div class="city-name">MAKASSAR, ID</div>
+                </div>
+                <div class="sidebar-card logo-card">
+                    <img src="assets/logo.png" alt="Logo Instansi" class="sidebar-logo">
+                </div>
+                <div class="sidebar-card sync-card">
+                    <button onclick="manualSync()" class="status-indicator internal" style="width:100%; font-size:0.85rem; padding:10px;">🔄 SINKRON DATA</button>
+                </div>
+                <!-- Mini Bar Zoom Khusus Dasbor PDF (Muncul hanya saat mode dasbor, space tetap terjaga) -->
+                <div class="sidebar-zoom-panel" id="zoom-panel" style="visibility: hidden; opacity: 0;">
+                    <span class="zoom-label">ZOOM:</span>
+                    <button class="nav-icon zoom-icon-btn" onclick="zoomOut()" title="Perkecil (Zoom Out)">-</button>
+                    <button class="nav-icon zoom-icon-btn" onclick="zoomIn()" title="Perbesar (Zoom In)">+</button>
+                </div>
+                <!-- Bar Navigasi Utama -->
+                <div class="sidebar-nav-panel bottom-right-panel" id="nav-panel" style="display: none;">
+                    <button class="nav-icon" onclick="forcePrev()" title="Sebelumnya">◀</button>
+                    <div class="countdown-timer interactive-timer" id="timerContainer" onclick="togglePause()" title="Jeda Waktu">
+                        <span id="countdownTimer">30</span>
+                        <span class="timer-icon" id="timerIcon">⏸</span>
+                    </div>
+                    <button class="nav-icon" onclick="forceNext()" title="Berikutnya">▶</button>
+                    <div class="file-counter" id="fileCounter">Agenda</div>
+                    <button class="nav-icon" onclick="toggleGridMenu()" title="Lihat Semua Halaman">☰</button>
+                    <button class="nav-icon" onclick="toggleFullScreen()" title="Layar Penuh">⛶</button>
+                </div>
+            </aside>
+            
+        </main>
+
+        <footer class="ds-footer">
+            <div class="marquee-container">
+                <div id="footer-text" class="marquee-content">Memuat pesan terbaru...</div>
+            </div>
+        </footer>
+    </div>
+
+    <div id="gridMenu" class="grid-overlay">
+        <div class="grid-header-bar">
+            <span>Akses Halaman</span>
+            <button class="close-grid-btn" onclick="toggleGridMenu()">Tutup (X)</button>
+        </div>
+        <div class="grid-container" id="gridContainer">
+            </div>
+    </div>
+
+    <audio id="bg-music" loop><source src="assets/bg-music.mp3" type="audio/mpeg" /></audio>
+
+    <script src="assets/script.js"></script>
+</body>
+</html>
