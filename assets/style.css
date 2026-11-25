@@ -3,8 +3,8 @@
   --primary: #002c5f;
   --accent: #ffd700;
   --bg-dark: #050505;
-  /* Auto-scale cerdas & terbaca jelas di Laptop, Monitor & TV Signage */
-  font-size: clamp(13px, min(1.15vw, 2.05vh), 20px); 
+  /* Auto-scale cerdas & terbaca jelas di Laptop, Monitor & TV Signage 55" - 100" */
+  font-size: clamp(14px, min(1.15vw, 2.0vh), 36px); 
 }
 
 *, *::before, *::after {
@@ -82,9 +82,9 @@ body, html {
 /* --- 3. LAYOUT UTAMA & GRID KONTEN --- */
 .ds-main {
   display: grid;
-  grid-template-columns: 1fr clamp(245px, 15.5vw, 275px); /* Sidebar lebih ramping (~260px), dashboard lebih luas */
-  gap: 16px;
-  padding: 1.2vh 18px;
+  grid-template-columns: 1fr clamp(280px, 16vw, 560px); /* Skala proporsional di Laptop, Monitor, hingga TV 100" */
+  gap: clamp(14px, 1.2vw, 28px);
+  padding: 1.2vh clamp(14px, 1.2vw, 28px);
   flex: 1; 
   height: calc(100vh - 11.5vh - 7.5vh);
   min-height: 0;
@@ -645,14 +645,14 @@ body, html {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: clamp(10px, 1.2vw, 20px);
   background: rgba(0, 0, 0, 0.65);
   backdrop-filter: blur(8px);
-  padding: 4px 14px;
-  border-radius: 20px;
+  padding: clamp(4px, 0.6vh, 8px) clamp(10px, 1vw, 20px);
+  border-radius: 30px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   width: 100%;
-  height: 36px; /* Tinggi pasti: space selalu terjaga agar menu tidak naik-turun */
+  height: clamp(36px, 4.2vh, 58px); /* Tinggi dinamis: space selalu terjaga agar menu tidak naik-turun */
   box-sizing: border-box;
   flex-shrink: 0;
   margin-top: 1px;
@@ -660,7 +660,7 @@ body, html {
 }
 
 .zoom-label {
-  font-size: 0.72rem;
+  font-size: clamp(0.72rem, 1vh, 1rem);
   font-weight: 700;
   color: #94a3b8;
   letter-spacing: 1px;
@@ -670,14 +670,14 @@ body, html {
   background: rgba(255, 255, 255, 0.12);
   border: 1px solid rgba(255, 255, 255, 0.15);
   color: #ffffff;
-  width: 26px !important;
-  height: 26px !important;
+  width: clamp(26px, 3.2vh, 42px) !important;
+  height: clamp(26px, 3.2vh, 42px) !important;
   border-radius: 50%;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px !important;
+  font-size: clamp(14px, 1.8vh, 22px) !important;
   font-weight: bold;
   transition: all 0.2s;
   flex-shrink: 0;
@@ -696,13 +696,14 @@ body, html {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 4px;
+  gap: clamp(4px, 0.5vw, 10px);
   background: rgba(0, 0, 0, 0.75);
   backdrop-filter: blur(8px);
-  padding: 5px 12px; /* Padding samping aman agar tombol tidak keluar dari lengkungan lingkaran */
-  border-radius: 30px;
+  padding: clamp(5px, 0.7vh, 10px) clamp(8px, 0.8vw, 16px);
+  border-radius: 40px;
   border: 1px solid rgba(255, 255, 255, 0.18);
   width: 100%;
+  height: clamp(38px, 4.8vh, 64px);
   box-sizing: border-box;
   flex-shrink: 0;
   margin-top: 2px;
@@ -711,28 +712,28 @@ body, html {
 
 .countdown-timer {
   font-family: monospace;
-  font-size: clamp(9px, 1.1vh, 11px); /* Tulisan timer lebih ringkas & proporsional */
+  font-size: clamp(10px, 1.3vh, 16px);
   font-weight: bold;
   color: #ffd700;
   background: rgba(0, 0, 0, 0.6);
-  padding: 2px 4px;
-  border-radius: 12px;
-  min-width: 26px;
-  max-width: 26px;
+  padding: clamp(2px, 0.3vh, 5px) clamp(3px, 0.4vw, 8px);
+  border-radius: 20px;
+  min-width: clamp(28px, 2.4vw, 44px);
+  max-width: clamp(28px, 2.4vw, 44px);
   text-align: center;
 }
 
 .file-counter {
   font-family: monospace;
-  font-size: clamp(9px, 1.1vh, 11px);
+  font-size: clamp(10px, 1.3vh, 16px);
   font-weight: bold;
   color: #ffd700;
   background: rgba(0, 0, 0, 0.6);
-  padding: 3px 5px;
-  border-radius: 14px;
-  width: 66px;
-  min-width: 66px;
-  max-width: 66px;
+  padding: clamp(2px, 0.3vh, 5px) clamp(4px, 0.5vw, 10px);
+  border-radius: 20px;
+  width: clamp(66px, 5.5vw, 110px);
+  min-width: clamp(66px, 5.5vw, 110px);
+  max-width: clamp(66px, 5.5vw, 110px);
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
@@ -743,15 +744,15 @@ body, html {
 .nav-icon {
   background: rgba(255, 255, 255, 0.12);
   border: none;
-  width: clamp(24px, 3vh, 28px); 
-  height: clamp(24px, 3vh, 28px);
+  width: clamp(26px, 3.4vh, 44px); 
+  height: clamp(26px, 3.4vh, 44px);
   border-radius: 50%;
   cursor: pointer;
   transition: all 0.2s;
   display: flex; 
   align-items: center; 
   justify-content: center;
-  font-size: clamp(11px, 1.3vh, 13px); 
+  font-size: clamp(12px, 1.6vh, 20px); 
   color: white;
   flex-shrink: 0;
 }
@@ -1066,4 +1067,101 @@ body, html {
 }
 #jabatan-container::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.45);
+}
+
+/* --- 14. OPTIMASI TAMPILAN SIGNAGE TV BESAR / 4K ULTRA HD (55" - 100") --- */
+@media screen and (min-width: 2400px), screen and (min-height: 1350px) {
+  :root {
+    font-size: clamp(24px, min(1.15vw, 1.95vh), 42px);
+  }
+  .ds-main {
+    grid-template-columns: 1fr clamp(420px, 16vw, 620px);
+    gap: 28px;
+    padding: 1.5vh 28px;
+  }
+  .ds-title {
+    font-size: clamp(2rem, 2.3vw, 2.8rem);
+  }
+  .ds-date {
+    font-size: 1.3rem;
+  }
+  .ds-clock {
+    font-size: 5.2rem;
+  }
+  .marquee-content {
+    font-size: 2.6rem;
+  }
+  .status-indicator {
+    padding: 1.4vh 1.2vw;
+    font-size: 1.35rem;
+    border-radius: 50px;
+  }
+  .weather-temp {
+    font-size: 4.8rem;
+  }
+  .weather-desc {
+    font-size: 1.3rem;
+  }
+  .city-name {
+    font-size: 1.15rem;
+  }
+  .logo-card {
+    min-height: 110px;
+    max-height: 220px;
+    padding: 14px !important;
+  }
+  .sync-card button {
+    font-size: 1.25rem;
+    padding: 1.2vh 16px;
+    border-radius: 18px;
+  }
+  .card-header {
+    font-size: 1.45rem;
+    padding: 1.4vh 18px;
+    letter-spacing: 3px;
+  }
+  .agenda-time-pill {
+    font-size: 1.35rem;
+    padding: 0.8vh 28px;
+  }
+  .agenda-title {
+    font-size: 1.85rem;
+  }
+  .agenda-location {
+    font-size: 1.35rem;
+  }
+  .badge-type {
+    font-size: 1.1rem;
+    padding: 6px 16px;
+  }
+  .col-rank {
+    font-size: 2.2rem;
+  }
+  .col-nama {
+    font-size: 1.7rem;
+  }
+  .morning-time-pill {
+    font-size: 1.5rem;
+    padding: 0.8vh 28px;
+  }
+  .morning-avatar {
+    width: clamp(55px, 6vh, 80px);
+    height: clamp(55px, 6vh, 80px);
+  }
+  .morning-table-header {
+    grid-template-columns: 85px 95px 1fr 240px;
+    font-size: 1.2rem;
+  }
+  .morning-row {
+    grid-template-columns: 85px 95px 1fr 240px;
+  }
+  .stat-big-number {
+    font-size: 6.5rem;
+  }
+  .stat-label {
+    font-size: 1.5rem;
+  }
+  .stat-progress-bar-container {
+    height: 30px;
+  }
 }
