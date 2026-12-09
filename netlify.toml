@@ -1,0 +1,9 @@
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[[redirects]]
+  from = "/proxy.php"
+  to = "/.netlify/functions/proxy"
+  status = 200
+  force = true

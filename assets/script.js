@@ -7,14 +7,23 @@ var config = {
     mode: "full"  // 'full' (Eksekutif: semua tampilan) atau 'lite' (Basement: tanpa kepegawaian & status pimpinan)
 };
 
+var serverTimeOffset = 0;
+const WITA_OFFSET_MS = 8 * 60 * 60 * 1000;
+
 async function fetchAppConfig() {
     const urlParams = new URLSearchParams(window.location.search);
     const urlMode = urlParams.get('mode');
 
     try {
-        const res = await fetch("proxy.php?action=config&t=" + Date.now());
+        const reqStart = Date.now();
+        const res = await fetch("proxy.php?action=config&t=" + reqStart);
         if (res.ok) {
             const data = await res.json();
+            const reqEnd = Date.now();
+            if (typeof data.serverTimeMs === 'number') {
+                serverTimeOffset = data.serverTimeMs - Math.round((reqStart + reqEnd) / 2);
+                updateClock();
+            }
             if (data.mode) config.mode = data.mode;
             if (data.city) config.city = data.city;
             if (data.duration) config.duration = data.duration;
@@ -77,13 +86,31 @@ var rotationIntervalId = null;
 var isPaused = false;
 var currentZoom = 1.0;
 
-// Helper: Dapatkan tanggal YYYY-MM-DD sesuai zona waktu Makassar (WITA)
+function getServerNow() {
+    return new Date(Date.now() + serverTimeOffset);
+}
+
+function getMakassarParts(date = getServerNow(), offsetDays = 0) {
+    const witaMs = date.getTime() + WITA_OFFSET_MS + (offsetDays * 86400000);
+    const d = new Date(witaMs);
+    return {
+        year: d.getUTCFullYear(),
+        month: d.getUTCMonth() + 1,
+        day: d.getUTCDate(),
+        hours: d.getUTCHours(),
+        minutes: d.getUTCMinutes(),
+        seconds: d.getUTCSeconds(),
+        weekday: d.getUTCDay()
+    };
+}
+
+// Helper: Dapatkan tanggal YYYY-MM-DD sesuai zona waktu Makassar (WITA, UTC+8)
+// Menggunakan kalkulasi UTC+8 langsung agar tidak bergantung pada dukungan locale/timezone browser TV
 function getMakassarDate(offsetDays = 0) {
-    const d = new Date();
-    if (offsetDays !== 0) {
-        d.setDate(d.getDate() + offsetDays);
-    }
-    return d.toLocaleDateString("sv-SE", { timeZone: "Asia/Makassar" });
+    const p = getMakassarParts(getServerNow(), offsetDays);
+    const month = String(p.month).padStart(2, '0');
+    const day = String(p.day).padStart(2, '0');
+    return `${p.year}-${month}-${day}`;
 }
 
 function getFormattedDate(date) {
@@ -121,14 +148,19 @@ function startDS() {
 }
 
 function updateClock() {
-    var now = new Date();
-    var optionsDate = { weekday: "long", year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Makassar" };
-    var optionsTime = { hour12: false, timeZone: "Asia/Makassar" };
+    const days = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+    const months = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+    const p = getMakassarParts(getServerNow());
 
     var dateEl = document.getElementById("current-date");
     var timeEl = document.getElementById("current-time");
-    if (dateEl) dateEl.innerText = now.toLocaleDateString("id-ID", optionsDate);
-    if (timeEl) timeEl.innerText = now.toLocaleTimeString("id-ID", optionsTime);
+    if (dateEl) dateEl.innerText = `${days[p.weekday]}, ${p.day} ${months[p.month - 1]} ${p.year}`;
+    if (timeEl) {
+        const hh = String(p.hours).padStart(2, '0');
+        const mm = String(p.minutes).padStart(2, '0');
+        const ss = String(p.seconds).padStart(2, '0');
+        timeEl.innerText = `${hh}:${mm}:${ss}`;
+    }
 }
 
 // ==========================================
@@ -286,7 +318,7 @@ async function fetchPublications() {
         const rows = parseCSV(csvText);
 
         const validPubs = [];
-        const now = new Date();
+        const now = getServerNow();
 
         for (let i = 1; i < rows.length; i++) {
             if (rows[i].length < 3) continue;
@@ -405,6 +437,7 @@ function restoreLeaderStatus() {
 }
 
 function manualSync() {
+    fetchAppConfig();
     fetchAgenda();
     fetchWeather();
     fetchSettings();
@@ -451,7 +484,7 @@ async function fetchMorningPerson() {
             let rowDate = parseFormDate(timestamp);
 
             if (!isNaN(rowDate.getTime())) {
-                let rowDateStr = rowDate.toLocaleDateString("sv-SE", { timeZone: "Asia/Makassar" });
+                let rowDateStr = getFormattedDate(rowDate);
 
                 if (rowDateStr === todayMakassar) {
                     let hours = rowDate.getHours().toString().padStart(2, '0');
@@ -1332,8 +1365,8 @@ if (urlParams.get('autoreload') === 'true') {
 // Auto-Sync tiap jam 13:05 WITA (Waktu Makassar) secara background (AJAX)
 // Mencegah browser keluar dari Fullscreen akibat hard-reload halaman
 setInterval(function () {
-    const makassarTime = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Makassar" }));
-    if (makassarTime.getHours() === 13 && makassarTime.getMinutes() === 5 && makassarTime.getSeconds() === 0) {
+    const p = getMakassarParts(getServerNow());
+    if (p.hours === 13 && p.minutes === 5 && p.seconds === 0) {
         console.log("Jadwal update 13:05 WITA tercapai. Memperbarui seluruh data tanpa reload...");
         manualSync();
     }

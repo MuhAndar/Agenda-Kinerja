@@ -109,10 +109,12 @@ switch ($action) {
 
     case 'config':
         header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
         echo json_encode([
-            'city'     => $config['city'] ?? 'Makassar',
-            'duration' => $config['duration'] ?? 30,
-            'mode'     => $config['mode'] ?? 'full'
+            'city'         => $config['city'] ?? 'Makassar',
+            'duration'     => $config['duration'] ?? 30,
+            'mode'         => $config['mode'] ?? 'full',
+            'serverTimeMs' => (int) round(microtime(true) * 1000)
         ]);
         break;
 
